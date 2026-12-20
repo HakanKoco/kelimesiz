@@ -30,7 +30,7 @@ async function api(yol, govde) {
   return j;
 }
 
-const S = { secili: [], kategori: "duygu", kota: null, tutarlar: [20, 50, 100], tutar: null, oneriSayac: 0, yonetici: false };
+const S = { secili: [], kategori: "duygu", kota: null, tutarlar: [20, 50, 100], tutar: null, oneriSayac: 0, yonetici: false, sira: "one" };
 
 // ---------------------------------------------------------------- kart
 function kartDugme(kart, { onclick, etiket, devreDisi } = {}) {
@@ -181,26 +181,64 @@ function zamanOnce(t) {
   if (sn < 86400) return `${Math.round(sn / 3600)} sa önce`;
   return new Date(t).toLocaleDateString("tr-TR", { day: "numeric", month: "long" });
 }
+// Diğer okumanın olasılığı yeterince yüksekse küçük bir not: "%38 gündelik okuma da olabilir"
+function ikinciOkuma(p) {
+  if (!p.turlar) return null;
+  const diger = p.tur === "mesaj" ? p.turlar.gunluk : p.turlar.mesaj;
+  if (!(diger >= 0.2)) return null;
+  return p.tur === "mesaj" ? `${yuzde(diger)} gündelik okuma da olabilir` : `${yuzde(diger)} bir mesaj olarak da okunabilir`;
+}
+function fircaDugme(p) {
+  const etiket = (x) => `Fırça ver (beğen), ${x.firca} fırça`;
+  const b = h("button", { type: "button", class: "firca", "aria-pressed": String(Boolean(p.verdim)), "aria-label": etiket(p), title: "Fırça ver (beğen)" },
+    h("img", { src: "/semboller/1F58C.svg", alt: "" }), h("span", {}, String(p.firca || 0)));
+  b.addEventListener("click", async () => {
+    b.disabled = true;
+    try {
+      const j = await api("/api/firca", { cihaz: cihaz(), id: p.id });
+      Object.assign(p, j);
+      b.setAttribute("aria-pressed", String(j.verdim));
+      b.setAttribute("aria-label", etiket(j));
+      b.querySelector("span").textContent = String(j.firca);
+    } catch (e) { alertSatir(e.message); }
+    b.disabled = false;
+  });
+  return b;
+}
 function gonderiCiz(p, yeni = false) {
   const kaynak = p.kaynak === "jev" ? `Jev ${p.guven != null ? `ortalama ${yuzde(p.guven)} emin` : ""}` : "Jev'e ulaşılamadı; anlamları kurallar seçti";
-  return h("li", { class: `gonderi ${yeni ? "yeni" : ""}`, "data-id": p.id },
+  const ikinci = ikinciOkuma(p);
+  return h("li", { class: `gonderi ${yeni ? "yeni" : ""} ${p.tur === "mesaj" ? "mesaj" : ""}`, "data-id": p.id, "data-tur": p.tur || "gunluk" },
     h("ol", { class: "gonderi-kartlar", "aria-label": "Resimler ve anlamları" }, p.kartlar.map((id, i) => {
       const s = p.secimler[i];
       return h("li", {}, kartGoruntu(KART[id]),
         h("span", { class: "anlam" }, h("b", {}, s.metin), s.olasilik != null ? ` ${yuzde(s.olasilik)}` : ""));
     })),
     h("p", { class: "yorum" }, p.cumle),
-    h("div", { class: "gonderi-alt" }, h("span", {}, zamanOnce(p.zaman)), h("span", {}, kaynak),
+    h("div", { class: "gonderi-alt" }, fircaDugme(p), h("span", {}, zamanOnce(p.zaman)), h("span", {}, kaynak),
+      ikinci ? h("span", { class: "ikinci" }, ikinci) : null,
       S.yonetici ? h("button", { type: "button", class: "baglanti sil", onclick: () => sil(p.id) }, "Sil") : null));
 }
+const SIRA_NOT = { one: "son 24 saatte en çok fırça alanlar", yeni: "en son paylaşılanlar" };
 async function akisGetir() {
   try {
-    const j = await api("/api/akis");
-    $("akisListe").replaceChildren(...(j.paylasimlar.length ? j.paylasimlar.map((p) => gonderiCiz(p)) : [h("li", { class: "bos" }, "Bugün henüz kimse paylaşmadı. İlk sen anlat.")]));
+    const j = await api("/api/akis", { cihaz: cihaz(), sira: S.sira });
+    if (j.sira !== S.sira) return;
+    const bos = S.sira === "one" ? "Son 24 saatte paylaşım yok. İlk sen anlat." : "Henüz kimse paylaşmadı. İlk sen anlat.";
+    $("akisListe").replaceChildren(...(j.paylasimlar.length ? j.paylasimlar.map((p) => gonderiCiz(p)) : [h("li", { class: "bos" }, bos)]));
   } catch (e) {
     $("akisListe").replaceChildren(h("li", { class: "bos" }, e.message));
   }
 }
+function siraSec(sira) {
+  S.sira = sira;
+  $("siraOne").setAttribute("aria-selected", String(sira === "one"));
+  $("siraYeni").setAttribute("aria-selected", String(sira === "yeni"));
+  $("siraNot").textContent = SIRA_NOT[sira];
+  akisGetir();
+}
+$("siraOne").addEventListener("click", () => siraSec("one"));
+$("siraYeni").addEventListener("click", () => siraSec("yeni"));
 $("yenile").addEventListener("click", akisGetir);
 
 // ---------------------------------------------------------------- yönetici
@@ -259,7 +297,10 @@ async function yoneticiCiz() {
       h("dt", {}, "Bağış"), h("dd", {}, String(d.bagisSayisi)),
       h("dt", {}, "Paylaşım (toplam)"), h("dd", {}, String(d.paylasimSayisi)),
       h("dt", {}, "Anlamı Jev seçti"), h("dd", {}, String(d.jev)),
-      h("dt", {}, "Anlamı kurallar seçti"), h("dd", {}, String(d.kural))),
+      h("dt", {}, "Anlamı kurallar seçti"), h("dd", {}, String(d.kural)),
+      h("dt", {}, "Gündelik okunan"), h("dd", {}, String(d.gunluk)),
+      h("dt", {}, "Mesaj okunan"), h("dd", {}, String(d.mesaj)),
+      h("dt", {}, "Verilen fırça"), h("dd", {}, String(d.firca))),
     h("h3", {}, "Kota ayarları"), form,
     h("h3", {}, "Son bağışlar"),
     h("ul", {}, d.sonBagislar.length ? d.sonBagislar.map((b) => h("li", {}, `${tl.format(b.tutar)} TL · cihaz ${b.cihaz} · ${zamanOnce(b.zaman)}`)) : h("li", {}, "Henüz bağış yok.")));

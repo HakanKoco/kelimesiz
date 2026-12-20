@@ -101,6 +101,46 @@ try {
     await p.click("#temizle");
   });
 
+  await t("mesaj okuması ve fırça: Jev göndermeyi okur; en çok fırça alan öne çıkar", async () => {
+    jev.ayarla = (body, c) => { if (c.answers.tur && body.state.resimler?.includes("koyun")) c.answers.tur = { type: "choice", choice: "mesaj", confidence: 0.7, probabilities: { gunluk: 0.3, mesaj: 0.7 } }; };
+    await p.click('#sekmeler [role=tab]:has-text("Kişiler")');
+    await oneriBekle(p, () => p.click('#izgara .kart[aria-label="koyun"]'));
+    await p.click('#sekmeler [role=tab]:has-text("Şeyler")');
+    await oneriBekle(p, () => p.click('#izgara .kart[aria-label="gazete"]'));
+    await oneriBekle(p, () => p.click('#izgara .kart[aria-label="terazi"]'));
+    await p.click("#paylas");
+    await p.waitForSelector('#akisListe .gonderi[data-tur="mesaj"]');
+    jev.ayarla = null;
+    const m = p.locator('#akisListe .gonderi[data-tur="mesaj"]').first();
+    assert.match(await m.locator(".yorum").textContent(), /^Bir mesaj gibi okunuyor: .+ ve (adalet|adaletsizlik)\.$/);
+    assert.match(await m.locator(".gonderi-alt").textContent(), /%30 gündelik okuma da olabilir/);
+    assert.ok(!/Dilan|Polat/i.test(await p.textContent("#akisListe")), "kişi adı yok");
+
+    // fırça: ver, geri al, yeniden ver (ilk paylaşıma)
+    const ilk = p.locator('#akisListe .gonderi[data-tur="gunluk"]').first();
+    const firca = ilk.locator(".firca");
+    assert.equal(await firca.getAttribute("aria-pressed"), "false");
+    await firca.click();
+    await p.waitForFunction(() => document.querySelector('#akisListe .gonderi[data-tur="gunluk"] .firca').getAttribute("aria-pressed") === "true");
+    assert.equal((await firca.textContent()).trim(), "1");
+    await firca.click();
+    await p.waitForFunction(() => document.querySelector('#akisListe .gonderi[data-tur="gunluk"] .firca').getAttribute("aria-pressed") === "false");
+    assert.equal((await firca.textContent()).trim(), "0");
+    await firca.click();
+    await p.waitForFunction(() => document.querySelector('#akisListe .gonderi[data-tur="gunluk"] .firca').getAttribute("aria-pressed") === "true");
+
+    // öne çıkanlar: fırçalı gündelik paylaşım, daha yeni olan mesajın üstünde; en yeni sekmesinde mesaj üstte
+    await p.click("#yenile");
+    await p.waitForFunction(() => document.querySelector("#akisListe .gonderi")?.dataset.tur === "gunluk");
+    assert.equal(await p.locator("#akisListe .gonderi").first().locator(".firca").getAttribute("aria-pressed"), "true", "sayfa yenilense de fırçam görünür");
+    await p.screenshot({ path: path.join(out, "6-mesaj-firca.png") });
+    await p.click("#siraYeni");
+    await p.waitForFunction(() => document.querySelector("#akisListe .gonderi")?.dataset.tur === "mesaj");
+    assert.match(await p.textContent("#siraNot"), /en son/);
+    await p.click("#siraOne");
+    await p.waitForFunction(() => document.querySelector("#akisListe .gonderi")?.dataset.tur === "gunluk");
+  });
+
   await t("paylaşım hakkı bitince bağış penceresi açılır", async () => {
     const C = "dddddddd-bbbb-4ccc-8ddd-eeeeeeeeeeee";
     const ctx2 = await browser.newContext(); // ayrı bağlam: localStorage'daki cihaz kimliği ilk sayfayla karışmasın

@@ -7,6 +7,11 @@
 //       "bag"   → iki parça arasına bağlaç olarak girer ("ama", "çünkü")
 // deger: anlamın duygu yönü (+1 iyi, 0 nötr, -1 kötü); bağlaçsız iki zıt parça arasına kod "ama" koyar.
 //
+// mesajlar: bazı resimler gündelik anlamlarının yanında bir göndermeyi de taşıyabilir (koyun: "koyun saydım" ya da
+// "sorgusuz takip"). Bir paylaşımın gündelik mi yoksa doğrudan söylenemeyen bir şeye gönderme mi olduğunu Jev
+// olasılıkla seçer (cumle.js). Mesaj anlamları HER ZAMAN genel temalardır ("haksız kazanç", "adalet"); kart setinde
+// gerçek kişi adı ya da fotoğrafı yoktur ve site hiçbir kişi hakkında cümle kurmaz. Bağlantıyı okuyan kurar.
+//
 // Kategori renkleri, resimli iletişim panolarında yaygın kullanılan Fitzgerald anahtarından uyarlandı:
 // kişiler sarı, yapılanlar yeşil, duygular mavi, şeyler turuncu, yerler mor, küçük sözler pembe.
 
@@ -31,6 +36,10 @@ export const KARTLAR = [
   k("sevgili", "sevgilim", "kisi", "1F491", [a("vakit", "sevgilimle vakit geçirdim", 1), a("ozle", "sevgilimi özledim", -1), a("tartis", "sevgilimle tartıştım", -1)]),
   k("cocuk", "çocuklar", "kisi", "1F9D2", [a("vakit", "çocuklarla vakit geçirdim", 1), a("ugras", "çocuklarla uğraştım")]),
   k("hayvan", "kedim", "kisi", "1F408", [a("oyna", "kedimle oynadım", 1), a("besle", "sokak hayvanlarını besledim", 1), a("vakit", "evcil hayvanımla vakit geçirdim", 1)]),
+  k("kadin", "kadın", "kisi", "1F469", [a("konus", "bir kadınla konuştum"), a("tanis", "bir kadınla tanıştım", 1)]),
+  k("erkek", "adam", "kisi", "1F468", [a("konus", "bir adamla konuştum"), a("tanis", "bir adamla tanıştım", 1)]),
+  k("koyun", "koyun", "kisi", "1F411", [a("say", "uyuyamadım, koyun saydım", -1), a("uy", "kalabalığa uydum")]),
+  k("isaret", "işaret dili", "kisi", "1F9CF", [a("anlas", "işaretlerle anlaştım", 1), a("anlatama", "derdimi anlatamadım", -1)]),
   k("yalniz", "yalnız", "kisi", "1F9CD", [a("yalniz", "yalnızdım", -1), a("konusma", "kimseyle konuşmadım", -1), a("iyi", "yalnız kalmak iyi geldi", 1)]),
 
   // ---------------- duygular
@@ -45,6 +54,7 @@ export const KARTLAR = [
   k("asik", "aşık", "duygu", "1F60D", [a("asik", "aşığım", 1), a("bayil", "bir şeye bayıldım", 1)]),
   k("sikilmis", "sıkılmış", "duygu", "1F971", [a("sikil", "sıkıldım", -1), a("gecmedi", "gün geçmek bilmedi", -1)]),
   k("hasta", "hasta", "duygu", "1F912", [a("hasta", "hastayım", -1), a("iyi_degil", "kendimi iyi hissetmiyorum", -1), a("bas", "başım ağrıyor", -1)]),
+  k("agiz", "ağzım kapalı", "duygu", "1F910", [a("sustum", "sustum"), a("soyleme", "bir şey söylemedim", -1)]),
   k("gurur", "gururlu", "duygu", "1F3C6", [a("basari", "bir başarı kazandım", 1), a("gurur", "kendimle gurur duyuyorum", 1)]),
 
   // ---------------- yaptıklarım
@@ -74,6 +84,7 @@ export const KARTLAR = [
   k("deniz", "deniz", "yer", "1F30A", [a("kenar", "deniz kenarındaydım", 1), a("gir", "denize girdim", 1), a("izle", "denizi izledim", 1)]),
   k("trafik", "araba", "yer", "1F697", [a("trafik", "trafikte kaldım", -1), a("surus", "araba kullandım")]),
   k("otobus", "otobüs", "yer", "1F68C", [a("yolculuk", "otobüsle yolculuk ettim"), a("kacir", "otobüsü kaçırdım", -1)]),
+  k("dunya", "dünya", "yer", "1F30D", [a("dusun", "dünyayı düşündüm"), a("uzak", "uzaklara gitmek istedim")]),
   k("sehir", "şehir", "yer", "1F3D9", [a("dolas", "şehirde dolaştım", 1), a("kalabalik", "şehrin kalabalığı yordu", -1)]),
 
   // ---------------- şeyler
@@ -85,6 +96,14 @@ export const KARTLAR = [
   k("cep", "cep telefonu", "sey", "1F4F1", [a("vakit", "telefonda çok vakit geçirdim", -1), a("bozuk", "telefonum bozuldu", -1), a("mesaj", "mesajlaştım")]),
   k("bilgisayar", "bilgisayar", "sey", "1F4BB", [a("basinda", "bilgisayar başındaydım"), a("kod", "kod yazdım"), a("bozuk", "bilgisayarım bozuldu", -1)]),
   k("ilac", "ilaç", "sey", "1F48A", [a("al", "ilaç aldım", -1), a("ic", "ilacımı içtim")]),
+  k("su", "su", "sey", "1F4A7", [a("ic", "bol su içtim", 1), a("sus", "susadım", -1)]),
+  k("terazi", "terazi", "sey", "2696", [a("karar", "kararsız kaldım"), a("denge", "dengemi buldum", 1)]),
+  k("zincir", "zincir", "sey", "26D3", [a("bagli", "kendimi bağlı hissettim", -1), a("takil", "bir şeye takılıp kaldım", -1)]),
+  k("gazete", "gazete", "sey", "1F4F0", [a("oku", "haberleri okudum"), a("sik", "haberler canımı sıktı", -1)]),
+  k("goz", "göz", "sey", "1F441", [a("izle", "etrafı izledim"), a("dikkat", "her şeye dikkat ettim")]),
+  k("tekerlekli", "tekerlekli sandalye", "sey", "1F9BD", [a("rampa", "rampa yoktu", -1), a("yardim", "yolda birine yardım ettim", 1)]),
+  k("isitme", "işitme cihazı", "sey", "1F9BB", [a("duyma", "kimse beni duymadı", -1), a("dinle", "dikkatle dinledim", 1)]),
+  k("baston", "beyaz baston", "sey", "1F9AF", [a("bulama", "yolumu bulamadım", -1), a("goster", "birine yol gösterdim", 1)]),
   k("cicek", "çiçek", "sey", "1F337", [a("al", "çiçek aldım", 1), a("sula", "çiçekleri suladım", 1)]),
 
   // ---------------- zaman ve hava
@@ -101,15 +120,61 @@ export const KARTLAR = [
 
   // ---------------- küçük sözler
   k("cok", "çok", "soz", "1F4AF", [a("cok", "çok")], { tur: "onek", tek: "her şey çok fazlaydı" }),
-  k("ama", "ama", "soz", "2696", [a("ama", "ama")], { tur: "bag" }),
+  k("ama", "ama", "soz", "2194", [a("ama", "ama")], { tur: "bag" }),
   k("cunku", "çünkü", "soz", "27A1", [a("cunku", "çünkü")], { tur: "bag" }),
   k("sonra", "sonra", "soz", "23ED", [a("sonra", "sonra")], { tur: "bag" }),
   k("degil", "hayır", "soz", "1F6AB", [a("iyi_degil", "hiç iyi değildi", -1), a("olmadi", "olmadı", -1), a("istemiyorum", "istemiyorum", -1)]),
+  k("megafon", "megafon", "soz", "1F4E2", [a("duyur", "sesimi duyurmak istedim"), a("bagir", "bağırmak istedim", -1)]),
   k("evet", "evet", "soz", "2705", [a("iyi", "iyi gitti", 1), a("basardim", "başardım", 1), a("oldu", "oldu", 1)]),
   k("yardim", "yardım", "soz", "1F198", [a("ihtiyac", "yardıma ihtiyacım var", -1), a("ettim", "birine yardım ettim", 1)]),
   k("tesekkur", "teşekkür", "soz", "1F64F", [a("minnet", "minnettarım", 1), a("ettim", "birine teşekkür ettim", 1)]),
   k("soru", "soru", "soz", "2753", [a("bilmiyorum", "ne yapacağımı bilmiyorum", -1), a("soru", "aklımda bir soru var")]),
 ];
+
+// Mesaj anlamları (genel temalar). Tek temalı kartlar Jev'e sorulmaz; duygu kartlarının teması mesajın tonudur.
+const t = (id, metin) => ({ id, metin });
+const MESAJLAR = {
+  koyun: [t("sorgusuz", "sorgusuz takip"), t("suru", "sürü psikolojisi")],
+  su: [t("kriz", "su krizi"), t("kuraklik", "kuraklık")],
+  terazi: [t("adalet", "adalet"), t("adaletsizlik", "adaletsizlik")],
+  agiz: [t("susturulmak", "susturulmak"), t("sansur", "sansür")],
+  zincir: [t("ozgurluk", "özgürlüğün kısıtlanması"), t("baski", "baskı")],
+  gazete: [t("basin", "basın özgürlüğü"), t("gundem", "gündem")],
+  goz: [t("gozetim", "gözetim"), t("izlenmek", "izlenmek")],
+  dunya: [t("kuresel", "küresel kriz"), t("siyaset", "dünya siyaseti")],
+  megafon: [t("ses", "sesini duyurmak"), t("cagri", "çağrı")],
+  kadin: [t("kadin", "bir kadın"), t("haklar", "kadın hakları")],
+  erkek: [t("adam", "bir adam")],
+  para: [t("haksiz", "haksız kazanç"), t("yolsuzluk", "yolsuzluk"), t("pahalilik", "pahalılık")],
+  ev: [t("barinma", "barınma sorunu"), t("kira", "kira artışı")],
+  sehir: [t("rant", "rant"), t("kentlesme", "plansız kentleşme")],
+  is: [t("emek", "emek hakları"), t("issizlik", "işsizlik")],
+  okul: [t("egitim", "eğitim hakkı"), t("sistem", "eğitim sistemi")],
+  hastane: [t("saglik", "sağlık hakkı"), t("sistem", "sağlık sistemi")],
+  ilac: [t("erisim", "ilaca erişim"), t("saglik", "sağlık hakkı")],
+  cocuk: [t("haklar", "çocuk hakları")],
+  hayvan: [t("haklar", "hayvan hakları"), t("sokak", "sokak hayvanları")],
+  deniz: [t("goc", "göç"), t("kirlilik", "deniz kirliliği")],
+  sicak: [t("iklim", "iklim krizi")],
+  cicek: [t("anma", "anma"), t("baris", "barış")],
+  cep: [t("gozetim", "gözetim"), t("sosyal", "sosyal medya")],
+  beklemek: [t("gecikme", "geciken adalet"), t("bekleyis", "sonu gelmeyen bekleyiş")],
+  soru: [t("hesap", "hesap sormak"), t("cevapsiz", "cevapsız sorular")],
+  degil: [t("itiraz", "itiraz")],
+  yardim: [t("cagri", "yardım çağrısı"), t("insani", "insani kriz")],
+  tekerlekli: [t("erisim", "erişilebilirlik"), t("haklar", "engelli hakları")],
+  isitme: [t("duyulmamak", "duyulmamak"), t("isitme", "işitme engelliler")],
+  baston: [t("gorme", "görme engelliler"), t("erisim", "erişilebilirlik")],
+  isaret: [t("isaret", "işaret dili"), t("anlasilmamak", "anlaşılmamak")],
+  // duygular: mesajın tonu
+  mutlu: [t("umut", "umut")],
+  uzgun: [t("yas", "yas")],
+  sinirli: [t("ofke", "öfke")],
+  kaygili: [t("endise", "endişe")],
+  yorgun: [t("bikkinlik", "bıkkınlık")],
+  saskin: [t("saskinlik", "şaşkınlık")],
+};
+for (const kart of KARTLAR) kart.mesajlar = MESAJLAR[kart.id] || [];
 
 export const KART = Object.fromEntries(KARTLAR.map((x) => [x.id, x]));
 export const sembolYolu = (kart) => `/semboller/${kart.sembol}.svg`;

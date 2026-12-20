@@ -1,5 +1,6 @@
 // Kelimesiz'in deterministik çekirdeği (tarayıcı ve sunucu aynı kodu kullanır):
-//   - Jev'e gidecek sorular: her resmin anlamı ve sıradaki resim önerisi. Sorular hep SABİT seçeneklidir.
+//   - Jev'e gidecek sorular: paylaşımın türü (gündelik mi, mesaj mı), her resmin anlamı ve sıradaki resim
+//     önerisi. Sorular hep SABİT seçeneklidir.
 //   - Jev'in cevaplarını okuma; cevap yoksa kural.
 //   - Seçilen anlamlardan cümleyi kuran kurallar. Cümleyi kod kurar, model yazmaz.
 import { KART, KARTLAR, KATEGORILER } from "./kartlar.js";
@@ -106,6 +107,98 @@ export function cumleKur(secimler) {
   return `${buyukHarf(cumle)}.`;
 }
 
+// ---------------------------------------------------------------- okuma türü: gündelik mi, mesaj mı?
+// Mesaj anlamı taşıyan (duygu dışı) kartlar "sembolik"tir. Paylaşımda sembolik kart yoksa tür sorulmaz.
+export const sembolikMi = (kart) => kart.kat !== "duygu" && kart.mesajlar.length > 0;
+const TUR_SECENEKLERI = {
+  gunluk: "Gündelik: kişi kendi gününü, hâlini, yaptıklarını anlatıyor.",
+  mesaj: "Mesaj: kişi doğrudan söyleyemediği bir şeye; gündemdeki bir olaya, toplumsal ya da siyasi bir soruna resimlerle gönderme yapıyor.",
+};
+
+/** Jev'e tek istekte gidecek tüm sorular: tür (gerekirse), gündelik anlamlar (a_i), mesaj anlamları (m_i) */
+export function okumaSorulari(ids) {
+  const adlar = ids.map((id) => KART[id].ad).join(", ");
+  const q = {};
+  if (ids.some((id) => sembolikMi(KART[id]))) {
+    q.tur = {
+      type: "choice",
+      instructions: `Biri kelime kullanmadan, yalnızca resimlerle bir paylaşım yaptı. Resimler sırasıyla: ${adlar}. Bu paylaşım gündelik bir "bugün nasılım" paylaşımı mı, yoksa doğrudan söyleyemediği bir şeye gönderme mi? Resimlerin birlikte ne anlattığına bak.`,
+      criteria: { ...TUR_SECENEKLERI },
+    };
+  }
+  Object.assign(q, anlamSorulari(ids));
+  ids.forEach((id, i) => {
+    const kart = KART[id];
+    if (kart.mesajlar.length < 2) return;
+    q[`m_${i}`] = {
+      type: "choice",
+      instructions: `Biri resimlerle, doğrudan söyleyemediği bir şeye gönderme yapıyor olabilir. Resimler sırasıyla: ${adlar}. Bu bir gönderme olarak okunursa ${i + 1}. resim ("${kart.ad}") hangi temaya işaret ediyor? Diğer resimlerle birlikte en tutarlı temayı seç.`,
+      criteria: Object.fromEntries(kart.mesajlar.map((x) => [x.id, x.metin])),
+    };
+  });
+  return q;
+}
+
+/** Kural (Jev yokken): en az iki sembolik kart varsa ve içerik kartlarının en az yarısıysa mesaj */
+export function turKurali(ids) {
+  const icerik = ids.map((id) => KART[id]).filter((k) => k.tur === "cumle");
+  const sembolik = icerik.filter(sembolikMi).length;
+  return sembolik >= 2 && sembolik * 2 >= icerik.length ? "mesaj" : "gunluk";
+}
+
+function olasilikOku(c, id) {
+  const p = c.probabilities ? Number(c.probabilities[id]) : typeof c.confidence === "number" ? c.confidence : null;
+  return Number.isFinite(p) ? p : null;
+}
+
+/** Mesaj okumasında her resmin teması; teması olmayan kartlar (bağlaç, kahve…) adıyla kalır */
+export function mesajlariSec(ids, cevaplar = {}) {
+  return ids.map((id, i) => {
+    const kart = KART[id];
+    if (!kart.mesajlar.length) return { kart: id, anlam: null, metin: kart.ad, olasilik: null, kaynak: "tek", tema: false };
+    if (kart.mesajlar.length === 1) return { kart: id, anlam: kart.mesajlar[0].id, metin: kart.mesajlar[0].metin, olasilik: null, kaynak: "tek", tema: true };
+    const c = cevaplar[`m_${i}`];
+    const x = c && c.type === "choice" ? kart.mesajlar.find((y) => y.id === c.value) : null;
+    if (x) return { kart: id, anlam: x.id, metin: x.metin, olasilik: olasilikOku(c, x.id), kaynak: "jev", tema: true };
+    return { kart: id, anlam: kart.mesajlar[0].id, metin: kart.mesajlar[0].metin, olasilik: null, kaynak: "kural", tema: true };
+  });
+}
+
+/** "Bir mesaj gibi okunuyor: haksız kazanç ve adalet." Temalar sabit listeden gelir; kişi adı geçmez. */
+export function mesajCumlesi(secimler) {
+  const temalar = [...new Set(secimler.filter((s) => s.tema).map((s) => s.metin))];
+  if (!temalar.length) return "Bir mesaj gibi okunuyor.";
+  const liste = temalar.length === 1 ? temalar[0] : `${temalar.slice(0, -1).join(", ")} ve ${temalar.at(-1)}`;
+  return `Bir mesaj gibi okunuyor: ${liste}.`;
+}
+
+/**
+ * Paylaşımın okunuşu: tür (Jev'in olasılığı ya da kural), o türdeki anlamlar ve cümle.
+ * @returns {{ tur: "gunluk"|"mesaj", turlar: {gunluk:number, mesaj:number}|null, turKaynak: "jev"|"kural"|"tek",
+ *             secimler: object[], cumle: string, guven: number|null }}
+ */
+export function yorumKur(ids, cevaplar = {}) {
+  const sembolikVar = ids.some((id) => sembolikMi(KART[id]));
+  const c = cevaplar.tur;
+  let tur = "gunluk";
+  let turlar = null;
+  let turKaynak = "tek";
+  if (sembolikVar) {
+    if (c && c.type === "choice" && (c.value === "gunluk" || c.value === "mesaj")) {
+      tur = c.value;
+      turKaynak = "jev";
+      const g = olasilikOku(c, "gunluk");
+      const m = olasilikOku(c, "mesaj");
+      if (c.probabilities && g != null && m != null) turlar = { gunluk: g, mesaj: m };
+    } else {
+      tur = turKurali(ids);
+      turKaynak = "kural";
+    }
+  }
+  const secimler = tur === "mesaj" ? mesajlariSec(ids, cevaplar) : anlamlariSec(ids, cevaplar);
+  return { tur, turlar, turKaynak, secimler, cumle: tur === "mesaj" ? mesajCumlesi(secimler) : cumleKur(secimler), guven: ortalamaGuven(secimler) };
+}
+
 /** Ortalama güven (yalnızca Jev'in seçtiği anlamlar) */
 export function ortalamaGuven(secimler) {
   const p = secimler.filter((s) => s.kaynak === "jev" && s.olasilik != null).map((s) => s.olasilik);
@@ -135,8 +228,14 @@ export function oneriAdaylari(ids, enFazla = 12) {
   for (let tur = 0; sira.length < enFazla && havuz.some((h) => h.length > tur); tur++) {
     for (const h of havuz) if (h[tur] && sira.length < enFazla) sira.push(h[tur].id);
   }
+  // Paylaşımda sembolik bir resim varsa son 3 aday yerine başka sembolik resimler gelir (gönderme sürebilsin diye)
+  if (ids.some((id) => sembolikMi(KART[id]))) {
+    const ek = SEMBOL_SIRASI.filter((id) => !secili.has(id) && !sira.includes(id)).slice(0, 3);
+    sira.splice(Math.max(0, Math.min(sira.length, enFazla) - ek.length), ek.length, ...ek);
+  }
   return sira;
 }
+const SEMBOL_SIRASI = ["terazi", "koyun", "agiz", "gazete", "zincir", "para", "su", "dunya", "goz", "megafon", "kadin", "erkek"];
 export function oneriSorusu(ids) {
   const adaylar = oneriAdaylari(ids);
   const once = ids.length ? ids.map((id) => KART[id].ad).join(", ") : "henüz resim seçmedi";
@@ -145,7 +244,7 @@ export function oneriSorusu(ids) {
     sorular: adaylar.length < 2 ? {} : {
       sonraki: {
         type: "choice",
-        instructions: `Biri bugününü kelime kullanmadan, yalnızca resimlerle anlatıyor. Şimdiye kadar seçtikleri: ${once}. Anlattığı günü en anlaşılır biçimde sürdürecek sıradaki resim hangisi?`,
+        instructions: `Biri kelime kullanmadan, yalnızca resimlerle gününü anlatıyor ya da doğrudan söyleyemediği bir şeye gönderme yapıyor. Şimdiye kadar seçtikleri: ${once}. Anlattığını en anlaşılır biçimde sürdürecek sıradaki resim hangisi?`,
         criteria: Object.fromEntries(adaylar.map((id) => [id, `${KART[id].ad} (${KART[id].anlamlar.map((x) => x.metin).join(" / ")})`])),
       },
     },

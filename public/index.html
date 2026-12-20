@@ -51,6 +51,11 @@
       <h2 id="akisBaslik">Bugün herkes nasıl?</h2>
       <button type="button" class="dugme sade kucuk" id="yenile">Yenile</button>
     </div>
+    <div class="sira-sekmeler" role="tablist" aria-label="Akışın sırası">
+      <button type="button" role="tab" class="sira" id="siraOne" aria-selected="true" aria-controls="akisListe">Öne çıkanlar</button>
+      <button type="button" role="tab" class="sira" id="siraYeni" aria-selected="false" aria-controls="akisListe">En yeni</button>
+      <span class="sira-not" id="siraNot">son 24 saatte en çok fırça alanlar</span>
+    </div>
     <ol class="akis-liste" id="akisListe" aria-live="polite"></ol>
   </section>
 
@@ -68,7 +73,7 @@
   <div class="neden-sutunlar">
     <p>Konuşamayan ya da konuşmakta zorlanan pek çok insan her gün resimli kartlarla, tabletlerdeki sembollerle konuşur. Buna alternatif ve destekleyici iletişim denir. Kelimeleri, birinin onlara kart eklemesiyle sınırlıdır; anlaşılmak da çoğu zaman karşısındakinin tahminine kalır.</p>
     <p>Kelimesiz bunu bir paylaşımlığına denemen için var. Kartların sınırlı, günlük paylaşım hakkın sınırlı. Kotayı genişletmek için bağış yapabilirsin. Bu bir ders projesi: <strong>gerçek ödeme alınmaz</strong>, bağışlar yalnızca sayaçta görünür.</p>
-    <p>Resimlerin ne anlama geldiğini Jev seçer. Jev yazı üretmez: her resmin önceden hazırlanmış birkaç anlamı arasından, diğer resimlere bakarak en olasısını seçer ve ne kadar emin olduğunu söyler. Cümleyi sabit kurallar kurar; sitede üretken yapay zekâ yok. Aynı resimler her zaman aynı yoruma dönüşür.</p>
+    <p>Resimlerin ne anlama geldiğini Jev seçer. Jev yazı üretmez: her resmin önceden hazırlanmış birkaç anlamı arasından, diğer resimlere bakarak en olasısını seçer ve ne kadar emin olduğunu söyler. Bazen de söylemek istediğin şey doğrudan söylenemez; resimler o zaman da konuşur. Jev bir paylaşımın gündelik mi yoksa bir şeye gönderme mi olduğunu da olasılıkla okur. Cümleyi sabit kurallar kurar; sitede üretken yapay zekâ yok. Aynı resimler her zaman aynı yoruma dönüşür. Beğendiğin paylaşıma fırça ver.</p>
   </div>
   <p class="kunye">Resimler: <a href="https://openmoji.org">OpenMoji</a> (CC BY-SA 4.0). Yazı tipi: Atkinson Hyperlegible Next (Braille Institute, OFL). Anlam seçimi: Jev (System One). <button type="button" class="baglanti" id="yoneticiGiris">Yönetici girişi</button></p>
 </section>

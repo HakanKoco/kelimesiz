@@ -102,6 +102,10 @@ h2 small { font-weight: 400; color: var(--soluk); font-size: 14px; }
 /* ---------- akış */
 .akis-ust { display: flex; justify-content: space-between; align-items: center; margin: 6px 0 12px; }
 .akis-ust h2 { font-size: 24px; }
+.sira-sekmeler { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 12px; }
+.sira { border: 2px solid var(--murekkep); background: var(--yuzey); color: var(--murekkep); border-radius: 999px; padding: 4px 14px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer; }
+.sira[aria-selected="true"] { background: var(--murekkep); color: #fff; }
+.sira-not { font-size: 14px; color: var(--soluk); }
 .akis-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .akis-liste > li.bos { color: var(--soluk); padding: 24px 0; }
 .gonderi { background: var(--yuzey); border: 1px solid var(--cizgi); border-radius: 14px; padding: 16px; }
@@ -114,7 +118,15 @@ h2 small { font-weight: 400; color: var(--soluk); font-size: 14px; }
 .yorum { margin: 14px 0 0; font-size: 19px; line-height: 1.4; }
 .yorum::before { content: "Jev'in yorumu"; display: block; font-size: 13px; font-weight: 700; color: var(--soluk); margin-bottom: 2px; }
 .gonderi-alt { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 14px; color: var(--soluk); }
+.gonderi-alt { align-items: center; }
 .gonderi-alt .sil { margin-left: auto; }
+.gonderi-alt .ikinci { color: var(--soluk); }
+/* fırça (beğeni): verilince turuncu "boya" zemini */
+.firca { display: inline-flex; align-items: center; gap: 4px; border: 2px solid var(--cizgi); background: var(--yuzey); color: var(--murekkep); border-radius: 999px; padding: 2px 10px 2px 4px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; font-variant-numeric: tabular-nums; }
+.firca img { width: 26px; height: 26px; }
+.firca:hover { border-color: var(--sey-k); }
+.firca[aria-pressed="true"] { background: var(--sey); border-color: var(--sey-k); }
+.gonderi.mesaj .yorum { font-style: normal; }
 
 /* ---------- yönetici */
 .yonetici { position: sticky; top: 12px; background: var(--murekkep); color: #fff; border-radius: 14px; padding: 18px; max-height: calc(100dvh - 24px); overflow: auto; }

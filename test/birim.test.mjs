@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { KARTLAR, KART, KATEGORILER, sembolYolu } from "../public/shared/kartlar.js";
-import { kartlariDogrula, anlamSorulari, anlamlariSec, cumleKur, ortalamaGuven, oneriAdaylari, oneriSorusu, onerileriOku } from "../public/shared/cumle.js";
+import { kartlariDogrula, anlamSorulari, anlamlariSec, cumleKur, ortalamaGuven, oneriAdaylari, oneriSorusu, onerileriOku, okumaSorulari, yorumKur, turKurali, mesajCumlesi, sembolikMi } from "../public/shared/cumle.js";
 import { kotaHesapla, ayarlariDogrula, VARSAYILAN_AYARLAR, bugun } from "../public/shared/kota.js";
 
 let n = 0;
@@ -19,6 +19,50 @@ t("kart seti: benzersiz kimlik, sembol dosyası var, her kartın en az bir anlam
     assert.equal(new Set(k.anlamlar.map((a) => a.id)).size, k.anlamlar.length, `${k.id}: anlam kimlikleri benzersiz`);
     if (k.tur === "onek") assert.ok(k.tek, `${k.id}: tek hâli`);
   }
+});
+
+t("mesaj katmanı: genel temalar, kişi adı yok; tür sorusu yalnızca sembolik resim varsa", () => {
+  const sembolik = KARTLAR.filter(sembolikMi).map((k) => k.id);
+  for (const id of ["koyun", "su", "terazi", "zincir", "gazete", "dunya", "para", "kadin"]) assert.ok(sembolik.includes(id), id);
+  for (const k of KARTLAR) {
+    assert.ok(Array.isArray(k.mesajlar));
+    assert.equal(new Set(k.mesajlar.map((x) => x.id)).size, k.mesajlar.length, `${k.id}: tema kimlikleri benzersiz`);
+  }
+  assert.equal(new Set(KARTLAR.map((k) => k.sembol)).size, KARTLAR.length, "her kartın kendi resmi var");
+  assert.ok(!("tur" in okumaSorulari(["mutlu", "kahve"])), "sembolik yoksa tür sorulmaz");
+  const q = okumaSorulari(["koyun", "ama", "gazete"]);
+  assert.deepEqual(Object.keys(q), ["tur", "a_0", "a_2", "m_0", "m_2"]);
+  assert.deepEqual(Object.keys(q.tur.criteria), ["gunluk", "mesaj"]);
+  assert.deepEqual(Object.keys(q.m_0.criteria), ["sorgusuz", "suru"]);
+});
+
+t("okuma: kural yedeği, Jev'in tür kararı ve olasılıkları, mesaj cümlesi", () => {
+  assert.equal(turKurali(["para", "kadin"]), "mesaj");
+  assert.equal(turKurali(["koyun"]), "gunluk", "tek sembol gündelik kalır");
+  assert.equal(turKurali(["ben", "yorgun", "is", "kahve", "mutlu"]), "gunluk");
+  const k = yorumKur(["para", "kadin"]);
+  assert.equal(k.tur, "mesaj");
+  assert.equal(k.turKaynak, "kural");
+  assert.equal(k.cumle, "Bir mesaj gibi okunuyor: haksız kazanç ve bir kadın.");
+  assert.equal(yorumKur(["koyun"]).cumle, "Uyuyamadım, koyun saydım.");
+  assert.equal(yorumKur(["mutlu", "kahve"]).turKaynak, "tek");
+  const j = yorumKur(["koyun", "gazete", "sinirli", "kahve"], {
+    tur: { type: "choice", value: "mesaj", probabilities: { gunluk: 0.35, mesaj: 0.65 } },
+    m_0: { type: "choice", value: "suru", probabilities: { sorgusuz: 0.4, suru: 0.6 } },
+    m_1: { type: "choice", value: "gundem", probabilities: { basin: 0.45, gundem: 0.55 } },
+  });
+  assert.equal(j.tur, "mesaj");
+  assert.deepEqual(j.turlar, { gunluk: 0.35, mesaj: 0.65 });
+  assert.equal(j.cumle, "Bir mesaj gibi okunuyor: sürü psikolojisi, gündem ve öfke.", "kahve teması yok, adıyla kalır, cümleye girmez");
+  assert.deepEqual(j.secimler.map((s) => [s.metin, s.kaynak]), [["sürü psikolojisi", "jev"], ["gündem", "jev"], ["öfke", "tek"], ["kahve", "tek"]]);
+  assert.equal(j.guven, 0.575);
+  const g = yorumKur(["koyun", "gazete"], { tur: { type: "choice", value: "gunluk", probabilities: { gunluk: 0.7, mesaj: 0.3 } } });
+  assert.equal(g.tur, "gunluk");
+  assert.match(g.cumle, /^Uyuyamadım, koyun saydım/);
+  assert.equal(yorumKur(["koyun", "gazete"], { tur: { type: "choice", value: "uydurma" } }).turKaynak, "kural", "seçenek dışı cevap kullanılmaz");
+  assert.equal(mesajCumlesi([{ tema: true, metin: "adalet" }, { tema: true, metin: "adalet" }]), "Bir mesaj gibi okunuyor: adalet.");
+  assert.ok(oneriAdaylari(["para"]).includes("terazi"), "sembolik resimden sonra başka semboller de önerilir");
+  assert.ok(!oneriAdaylari(["mutlu"]).includes("terazi"));
 });
 
 t("cümle kuralları: önek, bağlaç, zıt duygu arasında ama, son parçadan önce ve", () => {

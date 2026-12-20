@@ -39,7 +39,9 @@ export function startJev(port = 8787, { key = "test-jev" } = {}) {
     const body = await readBody(req);
     server.lastRequest = body;
     (server.requests ||= []).push(body);
-    json(res, 200, jevAnswer(body));
+    const cevap = jevAnswer(body);
+    server.ayarla?.(body, cevap); // testler belirli cevapları değiştirebilir (ör. türü "mesaj" yapmak)
+    json(res, 200, cevap);
   });
   server.mode = "ok";
   return new Promise((r) => server.listen(port, "127.0.0.1", () => r(server)));

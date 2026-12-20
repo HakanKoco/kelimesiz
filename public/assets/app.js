@@ -80,7 +80,10 @@ let oneriZaman = 0;
 function oneriGetir() {
   clearTimeout(oneriZaman);
   const sayac = ++S.oneriSayac;
-  $("oneriListe").replaceChildren(h("li", { class: "bekliyor" }, "Jev düşünüyor…"));
+  // Önceki öneriler, yenisi gelene kadar soluk kalır (sayfa zıplamasın)
+  if ($("oneriListe").querySelector(".kart")) $("oneriListe").classList.add("yukleniyor");
+  else $("oneriListe").replaceChildren(h("li", { class: "bekliyor" }, "Jev düşünüyor…"));
+  $("oneriListe").setAttribute("aria-busy", "true");
   oneriZaman = setTimeout(async () => {
     try {
       const j = await api("/api/oneri", { kartlar: S.secili });
@@ -92,6 +95,7 @@ function oneriGetir() {
     } catch (e) {
       if (sayac === S.oneriSayac) $("oneriListe").replaceChildren(h("li", { class: "bekliyor" }, e.message));
     }
+    if (sayac === S.oneriSayac) { $("oneriListe").classList.remove("yukleniyor"); $("oneriListe").removeAttribute("aria-busy"); }
     document.body.dataset.oneri = String(Number(document.body.dataset.oneri || 0) + 1);
   }, 200);
 }

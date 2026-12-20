@@ -81,6 +81,7 @@ h2 small { font-weight: 400; color: var(--soluk); font-size: 14px; }
 .oneri-liste li { display: grid; gap: 3px; justify-items: center; }
 .oneri-liste .yuzde { font-size: 13px; color: var(--soluk); font-variant-numeric: tabular-nums; }
 .oneri-liste .bekliyor { color: var(--soluk); align-self: center; }
+.oneri-liste.yukleniyor { opacity: .45; transition: opacity .15s; }
 
 /* sekmeler ve ızgara */
 .sekmeler { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px; }

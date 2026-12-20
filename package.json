@@ -1,0 +1,13 @@
+{
+  "name": "kelimesiz",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Bugün nasılsın? Kelimesiz anlat: günü yalnızca resimli kartlarla paylaşma; anlamı Jev (deterministik) seçer",
+  "scripts": {
+    "dev": "node dev-server.mjs",
+    "test": "node test/birim.test.mjs && node test/api.test.mjs",
+    "test:e2e": "node test/e2e.test.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

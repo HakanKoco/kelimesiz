@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kelimesiz · Bugün nasılsın? Kelimesiz anlat.</title>
+<meta name="description" content="Bugününü kelime kullanmadan, yalnızca resimli kartlarla anlat. Konuşamayan insanların her gün kullandığı iletişim panolarını bir paylaşımlığına dene.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+<a class="atla" href="#serit">Paylaşım alanına atla</a>
+<header class="ust">
+  <a class="logo" href="/" aria-label="Kelimesiz ana sayfa">
+    <span class="logo-kart k-duygu" aria-hidden="true"><img src="/semboller/1F60A.svg" alt=""></span>
+    <span class="logo-kart k-eylem" aria-hidden="true"><img src="/semboller/2615.svg" alt=""></span>
+    <span class="logo-ad">Kelimesiz</span>
+  </a>
+  <nav aria-label="Site">
+    <a href="#neden">Neden kelimesiz?</a>
+  </nav>
+</header>
+
+<main class="duzen" id="duzen">
+  <section class="pano" aria-labelledby="panoBaslik">
+    <h1 id="panoBaslik">Bugün nasılsın? <span>Kelimesiz anlat.</span></h1>
+    <p class="alt">Yazı yok. Gününü yalnızca resimlerle anlat; ne demek istediğini Jev resimlerden çıkarmaya çalışsın.</p>
+
+    <div class="serit" id="serit" tabindex="-1" aria-label="Seçtiğin resimler">
+      <ol class="serit-kartlar" id="seritKartlar" aria-live="polite"></ol>
+      <div class="serit-alt">
+        <span class="sayac" id="resimSayac"></span>
+        <button type="button" class="dugme sade" id="temizle" disabled>Temizle</button>
+        <button type="button" class="dugme ana" id="paylas" disabled>Paylaş</button>
+      </div>
+    </div>
+
+    <section class="oneri" aria-labelledby="oneriBaslik">
+      <h2 id="oneriBaslik">Jev'in önerisi <small id="oneriKaynak"></small></h2>
+      <ul class="oneri-liste" id="oneriListe"></ul>
+    </section>
+
+    <div class="sekmeler" role="tablist" aria-label="Resim türleri" id="sekmeler"></div>
+    <div class="izgara" id="izgara" role="tabpanel"></div>
+
+    <p class="kota" id="kota" aria-live="polite"></p>
+  </section>
+
+  <section class="akis" aria-labelledby="akisBaslik">
+    <div class="akis-ust">
+      <h2 id="akisBaslik">Bugün herkes nasıl?</h2>
+      <button type="button" class="dugme sade kucuk" id="yenile">Yenile</button>
+    </div>
+    <ol class="akis-liste" id="akisListe" aria-live="polite"></ol>
+  </section>
+
+  <aside class="yonetici" id="yonetici" hidden aria-labelledby="yoneticiBaslik">
+    <div class="yonetici-ust">
+      <h2 id="yoneticiBaslik">Yönetici</h2>
+      <button type="button" class="dugme sade kucuk" id="cikis">Çıkış</button>
+    </div>
+    <div id="yoneticiIcerik"></div>
+  </aside>
+</main>
+
+<section class="neden" id="neden" aria-labelledby="nedenBaslik">
+  <h2 id="nedenBaslik">Neden kelimesiz?</h2>
+  <div class="neden-sutunlar">
+    <p>Konuşamayan ya da konuşmakta zorlanan pek çok insan her gün resimli kartlarla, tabletlerdeki sembollerle konuşur. Buna alternatif ve destekleyici iletişim denir. Kelimeleri, birinin onlara kart eklemesiyle sınırlıdır; anlaşılmak da çoğu zaman karşısındakinin tahminine kalır.</p>
+    <p>Kelimesiz bunu bir paylaşımlığına denemen için var. Kartların sınırlı, günlük paylaşım hakkın sınırlı. Kotayı genişletmek için bağış yapabilirsin. Bu bir ders projesi: <strong>gerçek ödeme alınmaz</strong>, bağışlar yalnızca sayaçta görünür.</p>
+    <p>Resimlerin ne anlama geldiğini Jev seçer. Jev yazı üretmez: her resmin önceden hazırlanmış birkaç anlamı arasından, diğer resimlere bakarak en olasısını seçer ve ne kadar emin olduğunu söyler. Cümleyi sabit kurallar kurar; sitede üretken yapay zekâ yok. Aynı resimler her zaman aynı yoruma dönüşür.</p>
+  </div>
+  <p class="kunye">Resimler: <a href="https://openmoji.org">OpenMoji</a> (CC BY-SA 4.0). Yazı tipi: Atkinson Hyperlegible Next (Braille Institute, OFL). Anlam seçimi: Jev (System One). <button type="button" class="baglanti" id="yoneticiGiris">Yönetici girişi</button></p>
+</section>
+
+<dialog class="pencere" id="bagisPenceresi" aria-labelledby="bagisBaslik">
+  <form method="dialog" class="pencere-ic">
+    <h2 id="bagisBaslik">Kotan doldu</h2>
+    <p id="bagisNeden"></p>
+    <p>Kotanı genişletmek için bir bağış seç. Her bağış bugün için ek paylaşım ve paylaşım başına ek resim hakkı verir.</p>
+    <div class="tutarlar" id="tutarlar" role="group" aria-label="Bağış tutarı"></div>
+    <p class="uyari-not">Bu bir ders projesi: gerçek ödeme alınmaz, kart bilgisi istenmez. Bağış yalnızca sayaçta görünür.</p>
+    <p class="durum" id="bagisDurum" role="status"></p>
+    <div class="pencere-alt">
+      <button type="submit" class="dugme sade" value="iptal">Vazgeç</button>
+      <button type="button" class="dugme ana" id="bagisYap" disabled>Bağışı tamamla</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog class="pencere" id="girisPenceresi" aria-labelledby="girisBaslik">
+  <form class="pencere-ic" id="girisFormu">
+    <h2 id="girisBaslik">Yönetici girişi</h2>
+    <label for="sifre">Şifre</label>
+    <input type="password" id="sifre" autocomplete="current-password" required minlength="8">
+    <p class="durum" id="girisDurum" role="status"></p>
+    <div class="pencere-alt">
+      <button type="button" class="dugme sade" id="girisVazgec">Vazgeç</button>
+      <button type="submit" class="dugme ana">Giriş yap</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="/assets/app.js"></script>
+</body>
+</html>

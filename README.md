@@ -61,6 +61,12 @@ npm test           # birim + API testleri (sahte Jev ile)
 npm run test:e2e   # tarayıcıda uçtan uca (Playwright gerekir)
 ```
 
+## Yapay zekâ kullanımı
+
+- **Jev (TypeSafe, System One):** Sitenin çalışırken kullandığı tek model. Yalnızca sabit seçenekler arasından seçim yapar (sıradaki resim, paylaşımın türü, her resmin anlamı); metin yazmaz.
+- **Claude (Anthropic):** Sitenin kodu, testleri, kart setindeki anlam ve tema metinleri ve bu README Claude ile sohbet içinde yazıldı. Fikir, kapsam ve tasarım kararları (resimli kartlarla gün anlatma, kota ve göstermelik bağış, mesaj katmanı, fırça) bana aittir.
+- Sitede çalışma anında üretken bir model kullanılmaz.
+
 ## Lisanslar
 
 - Resimler: [OpenMoji](https://openmoji.org), CC BY-SA 4.0 (`public/semboller/LICENSE-OpenMoji.txt`)
